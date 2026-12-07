@@ -1,0 +1,40 @@
+{
+  "prediction_file": "results/test_predictions_locked.csv",
+  "prediction_sha256": "a520f361779dc1e872a8542f63f246bb98350581e7360ce69bbd350d735adbed",
+  "row_count": 824,
+  "target_column_present": false,
+  "primary_method": "manual",
+  "primary_candidate_id": "M6",
+  "primary_seed": 59416861,
+  "weight_initialization_seeds": [
+    59416861,
+    470184871,
+    198086031
+  ],
+  "threshold": 0.5,
+  "code_fingerprint": {
+    "sha256": "74ac26ba86e7972586d4a868078fbac7d55415eece96b790235130500609cc69",
+    "files": {
+      "src/__init__.py": "8be44171d87e92ccba88b358db36c32379874dedb34717b2e9e7bdbcd5ef602f",
+      "src/config.py": "84ff936360e5887875d071ccebfb851161ee74e651c81a2200e4b21edaf286e0",
+      "src/data.py": "2cc96830a3062f1f1133ad0329e31698fa91acf7e29fed89158b7e707dd45f30",
+      "src/eda.py": "c8f549ca58e82495889f482de62ec366d0a71306d7b0b22ed5da507a541e2ee5",
+      "src/experiment.py": "43bd5e5a4b909d5ce990e798f89507a36169517cc6ca7e7e230914e520e4e2c3",
+      "src/figures.py": "5d92c1fb088f3936dcfbe951720f1332cbe5adacc0bfa8d90c230fe9ab6c8408",
+      "src/final.py": "80f801fa998fc875e321cce872130acf8020a39ba7ce9a3fb0c848860408901b",
+      "src/metrics.py": "169f4582ec03208610ce603d5bcd14e589b5495d6ee769583ff79dfc60714e6c",
+      "src/model.py": "d1a5127e8e80c2ebaa1eb3e00c623d53d5f04a10dec6347cca0918f661d9cb7d",
+      "src/notebook_builder.py": "3a4db5e6d80f1b2c604743e399470ff8db783f171c7a7157932cf1bb14875261",
+      "src/preprocess.py": "309873ffc7fb02f21258d8bddea40ddc2629416eb1af5c7eeeef0201aadd2a33",
+      "src/project.py": "374cf5edb80d46eb8beccd26887a84fc906243508bb21fbe9ee655ee6e050ca4",
+      "src/report.py": "8397fd15d0bf2caa0fc31cd765525525a8eb83b571d82180a7b4993b273c94ef",
+      "configs/manual_candidates.json": "326db15a8f55c2db4775efb281a0e185d6d26b1a86178429020d6f5a1a9511e6",
+      "configs/random_search_candidates.json": "c713626306966791382e4465357b6eaf8a6d33ee4e93278c560eabb2ee3ba1d0",
+      "configs/training.json": "cd39651b1008b9c36ec7203c851b50f5da10d5ec47c5290e52e6888f8736799a",
+      "01_eda.ipynb": "bf0a2f1b978491bed3658cd9806804995b8390e06f95fc77ea79ff6e1dbe0af5",
+      "02_nested_cv.ipynb": "cda65a12b157d7e0105b372254f0191a7fb3f89421aba2931a1cdc5d9baf3a64",
+      "03_final_test.ipynb": "4dd5020f6dcd5529f5612e222f06b2e6079b7215edb6cff2df6527425d33124a"
+    }
+  },
+  "test_labels_accessed": false
+}

@@ -1,0 +1,84 @@
+{
+  "selection_rule": "Select the higher development inner-CV mean AP between the best manual and best random candidate; an exact tie is resolved in favor of manual search.",
+  "primary_method": "manual",
+  "primary_candidate_id": "M6",
+  "primary_config": {
+    "activation": "relu",
+    "batch_size": 64,
+    "candidate_id": "M6",
+    "clip_outliers": false,
+    "dropout": 0.0,
+    "hidden_layers": [
+      32
+    ],
+    "learning_rate": 0.001,
+    "momentum": 0.9,
+    "optimizer": "AdamW",
+    "scaler": "standard",
+    "scheduler": false,
+    "weight_decay": 0.0001
+  },
+  "manual_winner": {
+    "candidate_id": "M6",
+    "mean_ap": 0.42114333558736766,
+    "sd_ap": 0.0396121404530613,
+    "mean_fit_seconds": 1.8017226999994211,
+    "mean_best_epoch": 13.666666666666666,
+    "config": {
+      "activation": "relu",
+      "batch_size": 64,
+      "candidate_id": "M6",
+      "clip_outliers": false,
+      "dropout": 0.0,
+      "hidden_layers": [
+        32
+      ],
+      "learning_rate": 0.001,
+      "momentum": 0.9,
+      "optimizer": "AdamW",
+      "scaler": "standard",
+      "scheduler": false,
+      "weight_decay": 0.0001
+    }
+  },
+  "random_winner": {
+    "candidate_id": "R3",
+    "mean_ap": 0.4207435127289483,
+    "sd_ap": 0.017196864397689075,
+    "mean_fit_seconds": 2.9206305333330724,
+    "mean_best_epoch": 11.333333333333334,
+    "config": {
+      "activation": "relu",
+      "batch_size": 32,
+      "candidate_id": "R3",
+      "clip_outliers": false,
+      "dropout": 0.2,
+      "hidden_layers": [
+        64
+      ],
+      "learning_rate": 0.0016868179402439564,
+      "learning_rate_range": [
+        0.0001,
+        0.01
+      ],
+      "momentum": 0.9,
+      "optimizer": "Adam",
+      "optimizer_replicate": 1,
+      "scaler": "robust",
+      "scheduler": true,
+      "weight_decay": 0.001
+    }
+  },
+  "primary_inner_cv_mean_ap": 0.42114333558736766,
+  "primary_inner_cv_sd_ap": 0.0396121404530613,
+  "base_seed": 14037,
+  "weight_initialization_seeds": [
+    59416861,
+    470184871,
+    198086031
+  ],
+  "primary_seed": 59416861,
+  "monitor_split_seed": 1641896198,
+  "threshold": 0.5,
+  "test_labels_accessed": false
+}

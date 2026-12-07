@@ -1,0 +1,763 @@
+{
+  "selected": {
+    "selection_rule": "Select the higher development inner-CV mean AP between the best manual and best random candidate; an exact tie is resolved in favor of manual search.",
+    "primary_method": "manual",
+    "primary_candidate_id": "M6",
+    "primary_config": {
+      "activation": "relu",
+      "batch_size": 64,
+      "candidate_id": "M6",
+      "clip_outliers": false,
+      "dropout": 0.0,
+      "hidden_layers": [
+        32
+      ],
+      "learning_rate": 0.001,
+      "momentum": 0.9,
+      "optimizer": "AdamW",
+      "scaler": "standard",
+      "scheduler": false,
+      "weight_decay": 0.0001
+    },
+    "manual_winner": {
+      "candidate_id": "M6",
+      "mean_ap": 0.42114333558736766,
+      "sd_ap": 0.0396121404530613,
+      "mean_fit_seconds": 1.8017226999994211,
+      "mean_best_epoch": 13.666666666666666,
+      "config": {
+        "activation": "relu",
+        "batch_size": 64,
+        "candidate_id": "M6",
+        "clip_outliers": false,
+        "dropout": 0.0,
+        "hidden_layers": [
+          32
+        ],
+        "learning_rate": 0.001,
+        "momentum": 0.9,
+        "optimizer": "AdamW",
+        "scaler": "standard",
+        "scheduler": false,
+        "weight_decay": 0.0001
+      }
+    },
+    "random_winner": {
+      "candidate_id": "R3",
+      "mean_ap": 0.4207435127289483,
+      "sd_ap": 0.017196864397689075,
+      "mean_fit_seconds": 2.9206305333330724,
+      "mean_best_epoch": 11.333333333333334,
+      "config": {
+        "activation": "relu",
+        "batch_size": 32,
+        "candidate_id": "R3",
+        "clip_outliers": false,
+        "dropout": 0.2,
+        "hidden_layers": [
+          64
+        ],
+        "learning_rate": 0.0016868179402439564,
+        "learning_rate_range": [
+          0.0001,
+          0.01
+        ],
+        "momentum": 0.9,
+        "optimizer": "Adam",
+        "optimizer_replicate": 1,
+        "scaler": "robust",
+        "scheduler": true,
+        "weight_decay": 0.001
+      }
+    },
+    "primary_inner_cv_mean_ap": 0.42114333558736766,
+    "primary_inner_cv_sd_ap": 0.0396121404530613,
+    "base_seed": 14037,
+    "weight_initialization_seeds": [
+      59416861,
+      470184871,
+      198086031
+    ],
+    "primary_seed": 59416861,
+    "monitor_split_seed": 1641896198,
+    "threshold": 0.5,
+    "test_labels_accessed": false
+  },
+  "models": [
+    {
+      "seed_number": 1,
+      "seed": 59416861,
+      "run_id": "final_model_seed_1",
+      "model_file": "artifacts/models/mlp_seed_1.pt",
+      "preprocessor_file": "artifacts/models/preprocessor_seed_1.joblib",
+      "best_epoch": 8,
+      "stopped_epoch": 23,
+      "best_monitor_bce": 0.30084657669067383,
+      "epochs_recorded": 23,
+      "elapsed_seconds": 4.3379472000015085,
+      "status": "early_stopped",
+      "parameter_count": 1985,
+      "n_fit": 2800,
+      "n_monitor": 495,
+      "n_transformed_features": 60,
+      "rng_seeds": {
+        "python": 1692444083,
+        "numpy": 727337819,
+        "torch": 1632246829,
+        "minibatch_order": 1995015773
+      },
+      "config": {
+        "activation": "relu",
+        "batch_size": 64,
+        "candidate_id": "M6",
+        "clip_outliers": false,
+        "dropout": 0.0,
+        "hidden_layers": [
+          32
+        ],
+        "learning_rate": 0.001,
+        "momentum": 0.9,
+        "optimizer": "AdamW",
+        "scaler": "standard",
+        "scheduler": false,
+        "weight_decay": 0.0001
+      },
+      "learned_preprocessing": {
+        "numeric": {
+          "median_imputation_values": [
+            38.0,
+            2.0,
+            999.0,
+            0.0,
+            1.1,
+            93.444,
+            -41.8,
+            4.857,
+            5191.0
+          ],
+          "mean_": [
+            39.96964285714286,
+            2.5428571428571427,
+            963.5389285714285,
+            0.18392857142857144,
+            0.06678571428571427,
+            93.57109000000001,
+            -40.58421428571428,
+            3.596590714285714,
+            5166.144857142857
+          ],
+          "scale_": [
+            10.197906291469433,
+            2.627387155579878,
+            184.26268880206413,
+            0.5127923506624872,
+            1.5678204925752104,
+            0.5801856695797609,
+            4.600135955732667,
+            1.7409809499817883,
+            73.37245888990655
+          ]
+        },
+        "categorical": {
+          "most_frequent_imputation_values": [
+            "admin.",
+            "married",
+            "university.degree",
+            "no",
+            "yes",
+            "no",
+            "cellular",
+            "may",
+            "thu",
+            "nonexistent"
+          ],
+          "category_levels": [
+            [
+              "admin.",
+              "blue-collar",
+              "entrepreneur",
+              "housemaid",
+              "management",
+              "retired",
+              "self-employed",
+              "services",
+              "student",
+              "technician",
+              "unemployed",
+              "unknown"
+            ],
+            [
+              "divorced",
+              "married",
+              "single",
+              "unknown"
+            ],
+            [
+              "basic.4y",
+              "basic.6y",
+              "basic.9y",
+              "high.school",
+              "professional.course",
+              "university.degree",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "cellular",
+              "telephone"
+            ],
+            [
+              "apr",
+              "aug",
+              "dec",
+              "jul",
+              "jun",
+              "mar",
+              "may",
+              "nov",
+              "oct",
+              "sep"
+            ],
+            [
+              "fri",
+              "mon",
+              "thu",
+              "tue",
+              "wed"
+            ],
+            [
+              "failure",
+              "nonexistent",
+              "success"
+            ]
+          ]
+        },
+        "feature_names_out": [
+          "age",
+          "campaign",
+          "pdays",
+          "previous",
+          "emp.var.rate",
+          "cons.price.idx",
+          "cons.conf.idx",
+          "euribor3m",
+          "nr.employed",
+          "job_admin.",
+          "job_blue-collar",
+          "job_entrepreneur",
+          "job_housemaid",
+          "job_management",
+          "job_retired",
+          "job_self-employed",
+          "job_services",
+          "job_student",
+          "job_technician",
+          "job_unemployed",
+          "job_unknown",
+          "marital_divorced",
+          "marital_married",
+          "marital_single",
+          "marital_unknown",
+          "education_basic.4y",
+          "education_basic.6y",
+          "education_basic.9y",
+          "education_high.school",
+          "education_professional.course",
+          "education_university.degree",
+          "education_unknown",
+          "default_no",
+          "default_unknown",
+          "housing_no",
+          "housing_unknown",
+          "housing_yes",
+          "loan_no",
+          "loan_unknown",
+          "loan_yes",
+          "contact_cellular",
+          "contact_telephone",
+          "month_apr",
+          "month_aug",
+          "month_dec",
+          "month_jul",
+          "month_jun",
+          "month_mar",
+          "month_may",
+          "month_nov",
+          "month_oct",
+          "month_sep",
+          "day_of_week_fri",
+          "day_of_week_mon",
+          "day_of_week_thu",
+          "day_of_week_tue",
+          "day_of_week_wed",
+          "poutcome_failure",
+          "poutcome_nonexistent",
+          "poutcome_success"
+        ]
+      }
+    },
+    {
+      "seed_number": 2,
+      "seed": 470184871,
+      "run_id": "final_model_seed_2",
+      "model_file": "artifacts/models/mlp_seed_2.pt",
+      "preprocessor_file": "artifacts/models/preprocessor_seed_2.joblib",
+      "best_epoch": 8,
+      "stopped_epoch": 23,
+      "best_monitor_bce": 0.30097469687461853,
+      "epochs_recorded": 23,
+      "elapsed_seconds": 2.5029146000015317,
+      "status": "early_stopped",
+      "parameter_count": 1985,
+      "n_fit": 2800,
+      "n_monitor": 495,
+      "n_transformed_features": 60,
+      "rng_seeds": {
+        "python": 449661902,
+        "numpy": 1446715323,
+        "torch": 558239449,
+        "minibatch_order": 1434057370
+      },
+      "config": {
+        "activation": "relu",
+        "batch_size": 64,
+        "candidate_id": "M6",
+        "clip_outliers": false,
+        "dropout": 0.0,
+        "hidden_layers": [
+          32
+        ],
+        "learning_rate": 0.001,
+        "momentum": 0.9,
+        "optimizer": "AdamW",
+        "scaler": "standard",
+        "scheduler": false,
+        "weight_decay": 0.0001
+      },
+      "learned_preprocessing": {
+        "numeric": {
+          "median_imputation_values": [
+            38.0,
+            2.0,
+            999.0,
+            0.0,
+            1.1,
+            93.444,
+            -41.8,
+            4.857,
+            5191.0
+          ],
+          "mean_": [
+            39.96964285714286,
+            2.5428571428571427,
+            963.5389285714285,
+            0.18392857142857144,
+            0.06678571428571427,
+            93.57109000000001,
+            -40.58421428571428,
+            3.596590714285714,
+            5166.144857142857
+          ],
+          "scale_": [
+            10.197906291469433,
+            2.627387155579878,
+            184.26268880206413,
+            0.5127923506624872,
+            1.5678204925752104,
+            0.5801856695797609,
+            4.600135955732667,
+            1.7409809499817883,
+            73.37245888990655
+          ]
+        },
+        "categorical": {
+          "most_frequent_imputation_values": [
+            "admin.",
+            "married",
+            "university.degree",
+            "no",
+            "yes",
+            "no",
+            "cellular",
+            "may",
+            "thu",
+            "nonexistent"
+          ],
+          "category_levels": [
+            [
+              "admin.",
+              "blue-collar",
+              "entrepreneur",
+              "housemaid",
+              "management",
+              "retired",
+              "self-employed",
+              "services",
+              "student",
+              "technician",
+              "unemployed",
+              "unknown"
+            ],
+            [
+              "divorced",
+              "married",
+              "single",
+              "unknown"
+            ],
+            [
+              "basic.4y",
+              "basic.6y",
+              "basic.9y",
+              "high.school",
+              "professional.course",
+              "university.degree",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "cellular",
+              "telephone"
+            ],
+            [
+              "apr",
+              "aug",
+              "dec",
+              "jul",
+              "jun",
+              "mar",
+              "may",
+              "nov",
+              "oct",
+              "sep"
+            ],
+            [
+              "fri",
+              "mon",
+              "thu",
+              "tue",
+              "wed"
+            ],
+            [
+              "failure",
+              "nonexistent",
+              "success"
+            ]
+          ]
+        },
+        "feature_names_out": [
+          "age",
+          "campaign",
+          "pdays",
+          "previous",
+          "emp.var.rate",
+          "cons.price.idx",
+          "cons.conf.idx",
+          "euribor3m",
+          "nr.employed",
+          "job_admin.",
+          "job_blue-collar",
+          "job_entrepreneur",
+          "job_housemaid",
+          "job_management",
+          "job_retired",
+          "job_self-employed",
+          "job_services",
+          "job_student",
+          "job_technician",
+          "job_unemployed",
+          "job_unknown",
+          "marital_divorced",
+          "marital_married",
+          "marital_single",
+          "marital_unknown",
+          "education_basic.4y",
+          "education_basic.6y",
+          "education_basic.9y",
+          "education_high.school",
+          "education_professional.course",
+          "education_university.degree",
+          "education_unknown",
+          "default_no",
+          "default_unknown",
+          "housing_no",
+          "housing_unknown",
+          "housing_yes",
+          "loan_no",
+          "loan_unknown",
+          "loan_yes",
+          "contact_cellular",
+          "contact_telephone",
+          "month_apr",
+          "month_aug",
+          "month_dec",
+          "month_jul",
+          "month_jun",
+          "month_mar",
+          "month_may",
+          "month_nov",
+          "month_oct",
+          "month_sep",
+          "day_of_week_fri",
+          "day_of_week_mon",
+          "day_of_week_thu",
+          "day_of_week_tue",
+          "day_of_week_wed",
+          "poutcome_failure",
+          "poutcome_nonexistent",
+          "poutcome_success"
+        ]
+      }
+    },
+    {
+      "seed_number": 3,
+      "seed": 198086031,
+      "run_id": "final_model_seed_3",
+      "model_file": "artifacts/models/mlp_seed_3.pt",
+      "preprocessor_file": "artifacts/models/preprocessor_seed_3.joblib",
+      "best_epoch": 10,
+      "stopped_epoch": 25,
+      "best_monitor_bce": 0.30115124583244324,
+      "epochs_recorded": 25,
+      "elapsed_seconds": 2.671164300001692,
+      "status": "early_stopped",
+      "parameter_count": 1985,
+      "n_fit": 2800,
+      "n_monitor": 495,
+      "n_transformed_features": 60,
+      "rng_seeds": {
+        "python": 1298479360,
+        "numpy": 1770911285,
+        "torch": 1313613790,
+        "minibatch_order": 2059484816
+      },
+      "config": {
+        "activation": "relu",
+        "batch_size": 64,
+        "candidate_id": "M6",
+        "clip_outliers": false,
+        "dropout": 0.0,
+        "hidden_layers": [
+          32
+        ],
+        "learning_rate": 0.001,
+        "momentum": 0.9,
+        "optimizer": "AdamW",
+        "scaler": "standard",
+        "scheduler": false,
+        "weight_decay": 0.0001
+      },
+      "learned_preprocessing": {
+        "numeric": {
+          "median_imputation_values": [
+            38.0,
+            2.0,
+            999.0,
+            0.0,
+            1.1,
+            93.444,
+            -41.8,
+            4.857,
+            5191.0
+          ],
+          "mean_": [
+            39.96964285714286,
+            2.5428571428571427,
+            963.5389285714285,
+            0.18392857142857144,
+            0.06678571428571427,
+            93.57109000000001,
+            -40.58421428571428,
+            3.596590714285714,
+            5166.144857142857
+          ],
+          "scale_": [
+            10.197906291469433,
+            2.627387155579878,
+            184.26268880206413,
+            0.5127923506624872,
+            1.5678204925752104,
+            0.5801856695797609,
+            4.600135955732667,
+            1.7409809499817883,
+            73.37245888990655
+          ]
+        },
+        "categorical": {
+          "most_frequent_imputation_values": [
+            "admin.",
+            "married",
+            "university.degree",
+            "no",
+            "yes",
+            "no",
+            "cellular",
+            "may",
+            "thu",
+            "nonexistent"
+          ],
+          "category_levels": [
+            [
+              "admin.",
+              "blue-collar",
+              "entrepreneur",
+              "housemaid",
+              "management",
+              "retired",
+              "self-employed",
+              "services",
+              "student",
+              "technician",
+              "unemployed",
+              "unknown"
+            ],
+            [
+              "divorced",
+              "married",
+              "single",
+              "unknown"
+            ],
+            [
+              "basic.4y",
+              "basic.6y",
+              "basic.9y",
+              "high.school",
+              "professional.course",
+              "university.degree",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "no",
+              "unknown",
+              "yes"
+            ],
+            [
+              "cellular",
+              "telephone"
+            ],
+            [
+              "apr",
+              "aug",
+              "dec",
+              "jul",
+              "jun",
+              "mar",
+              "may",
+              "nov",
+              "oct",
+              "sep"
+            ],
+            [
+              "fri",
+              "mon",
+              "thu",
+              "tue",
+              "wed"
+            ],
+            [
+              "failure",
+              "nonexistent",
+              "success"
+            ]
+          ]
+        },
+        "feature_names_out": [
+          "age",
+          "campaign",
+          "pdays",
+          "previous",
+          "emp.var.rate",
+          "cons.price.idx",
+          "cons.conf.idx",
+          "euribor3m",
+          "nr.employed",
+          "job_admin.",
+          "job_blue-collar",
+          "job_entrepreneur",
+          "job_housemaid",
+          "job_management",
+          "job_retired",
+          "job_self-employed",
+          "job_services",
+          "job_student",
+          "job_technician",
+          "job_unemployed",
+          "job_unknown",
+          "marital_divorced",
+          "marital_married",
+          "marital_single",
+          "marital_unknown",
+          "education_basic.4y",
+          "education_basic.6y",
+          "education_basic.9y",
+          "education_high.school",
+          "education_professional.course",
+          "education_university.degree",
+          "education_unknown",
+          "default_no",
+          "default_unknown",
+          "housing_no",
+          "housing_unknown",
+          "housing_yes",
+          "loan_no",
+          "loan_unknown",
+          "loan_yes",
+          "contact_cellular",
+          "contact_telephone",
+          "month_apr",
+          "month_aug",
+          "month_dec",
+          "month_jul",
+          "month_jun",
+          "month_mar",
+          "month_may",
+          "month_nov",
+          "month_oct",
+          "month_sep",
+          "day_of_week_fri",
+          "day_of_week_mon",
+          "day_of_week_thu",
+          "day_of_week_tue",
+          "day_of_week_wed",
+          "poutcome_failure",
+          "poutcome_nonexistent",
+          "poutcome_success"
+        ]
+      }
+    }
+  ]
+}
