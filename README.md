@@ -29,7 +29,15 @@ Ham veri GitHub'a eklenmez. UCI sayfasından `bank+marketing.zip` arşivini `dat
 
 ## Çalıştırma sırası
 
-Komutları depo kökünden ve sırayla çalıştırın. Nested CV ve final seçim CPU'da uzun sürebilir.
+Komutları depo kökünden ve sırayla çalıştırın. Nested CV ve final seçim CPU'da uzun sürebilir. Tamamlanmış depodan baştan yeniden üretim için `main` yerine geçmişteki ilk “Freeze experiment plan and search space” commit'inden yeni bir dal açın; `main` zaten test metriklerini içerdiği için test kapısı orada yeniden değerlendirmeyi bilerek durdurur. Commit'i bulup dal açın, ardından Windows'ta tahmin kilidini oluşturmadan önce satır sonu dönüşümünü kapatın:
+
+```bash
+git log --reverse --oneline origin/main
+git switch -c rerun-from-plan <freeze-commit-sha>
+git config core.autocrlf false
+```
+
+`<freeze-commit-sha>` yerine listede görünen ilk commit'in hash'ini yazın. Sonra aşağıdaki komutları sırayla çalıştırın.
 
 ```bash
 python -m src.project prepare-split

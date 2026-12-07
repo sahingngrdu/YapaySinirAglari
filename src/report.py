@@ -80,9 +80,11 @@ def _table(rows, widths=None, header=True, font_size=6.6, repeat=1):
                 cells.append(value)
             else:
                 content = escape(str(value)).replace("\n", "<br/>")
+                is_header = header and i == 0
                 cells.append(Paragraph(content, ParagraphStyle(
-                    f"table_{i}_{len(cells)}", fontName="ReportSans-Bold" if header and i == 0 else "ReportSans",
-                    fontSize=font_size, leading=font_size+1.4, textColor=colors.HexColor("#172033"),
+                    f"table_{i}_{len(cells)}", fontName="ReportSans-Bold" if is_header else "ReportSans",
+                    fontSize=font_size, leading=font_size+1.4,
+                    textColor=colors.white if is_header else colors.HexColor("#172033"),
                 )))
         data.append(cells)
     table = Table(data, colWidths=widths, repeatRows=repeat if header else 0, hAlign="LEFT")
@@ -94,9 +96,6 @@ def _table(rows, widths=None, header=True, font_size=6.6, repeat=1):
     ]
     if header:
         style += [("BACKGROUND", (0,0), (-1,0), BLUE), ("TEXTCOLOR", (0,0), (-1,0), colors.white)]
-        # Header cell paragraphs have their own color, so replace them with white.
-        for cell in data[0]:
-            cell.style.textColor = colors.white
     for row in range(1 if header else 0, len(rows)):
         if row % 2 == 0:
             style.append(("BACKGROUND", (0,row), (-1,row), colors.HexColor("#F7F9FC")))
@@ -131,7 +130,7 @@ def _page(canvas, doc):
 
 
 def build_report(output: Path = ROOT/"report.pdf") -> Path:
-    required=[ROOT/"results"/name for name in ["eda/eda_metadata.json","eda/class_distribution.csv","eda/numerical_summary.csv","eda/categorical_frequencies.csv","eda/selected_features_by_class.csv","outer_cv_summary.csv","outer_cv_results.csv","final_search_results.csv","final_hyperparameters.json","test_metrics.csv","test_bootstrap_ci.csv","seed_stability_results.csv","seed_stability_summary.csv","test_error_profile.csv","software_versions.csv","optimizer_runtime_summary.csv","seed_manifest.json"]]
+    required=[ROOT/"results"/name for name in ["eda/eda_metadata.json","eda/class_distribution.csv","eda/numerical_summary.csv","eda/categorical_frequencies.csv","eda/selected_features_by_class.csv","eda/variable_quality.csv","eda/iqr_outlier_summary.csv","outer_cv_summary.csv","outer_cv_results.csv","final_search_results.csv","final_search_folds.csv","final_hyperparameters.json","test_metrics.csv","test_bootstrap_ci.csv","seed_stability_results.csv","seed_stability_summary.csv","test_error_profile.csv","training_warnings.csv","software_versions.csv","optimizer_runtime_summary.csv","seed_manifest.json"]]
     missing=[str(p.relative_to(ROOT)) for p in required if not p.exists()]
     if missing:
         raise FileNotFoundError("Rapor için gerekli sonuçlar henüz yok: "+", ".join(missing))
@@ -142,9 +141,13 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
     numeric=pd.read_csv(ROOT/"results/eda/numerical_summary.csv",index_col=0)
     categories=pd.read_csv(ROOT/"results/eda/categorical_frequencies.csv")
     selected_features=pd.read_csv(ROOT/"results/eda/selected_features_by_class.csv")
+    variable_quality=pd.read_csv(ROOT/"results/eda/variable_quality.csv")
+    outlier_summary=pd.read_csv(ROOT/"results/eda/iqr_outlier_summary.csv")
     outer=pd.read_csv(ROOT/"results/outer_cv_summary.csv")
     outer_folds=pd.read_csv(ROOT/"results/outer_cv_results.csv")
     searches=pd.read_csv(ROOT/"results/final_search_results.csv")
+    final_search_folds=pd.read_csv(ROOT/"results/final_search_folds.csv")
+    best_epoch_summary=final_search_folds.groupby(["method","candidate_id"])["best_epoch"].agg(["mean","std"])
     test=pd.read_csv(ROOT/"results/test_metrics.csv")
     bootstrap=pd.read_csv(ROOT/"results/test_bootstrap_ci.csv")
     seeds=pd.read_csv(ROOT/"results/seed_stability_results.csv")
@@ -152,6 +155,7 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
     error_profile=pd.read_csv(ROOT/"results/test_error_profile.csv")
     software=pd.read_csv(ROOT/"results/software_versions.csv")
     optimizer_runtime=pd.read_csv(ROOT/"results/optimizer_runtime_summary.csv")
+    training_warnings=pd.read_csv(ROOT/"results/training_warnings.csv")
     seed_info=json.loads((ROOT/"results/seed_manifest.json").read_text(encoding="utf-8"))
     main_test=test.loc[test.model=="MLP seed 1"].iloc[0]
     logistic_test=test.loc[test.model=="Logistic Regression"].iloc[0]
@@ -181,17 +185,27 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               Paragraph("Sınıf dağılımı dengesizdir. Bu nedenle Average Precision (AP) birincil seçim metriği, ROC-AUC ve eşik 0,50'de duyarlılık, özgüllük, precision, F1 ve balanced accuracy tamamlayıcı ölçütlerdir. AP, trapez PR-AUC ile aynı metrik değildir.",s["body"]),PageBreak()]
 
     # Content page 2: data and numerical table.
+    input_quality=variable_quality.loc[variable_quality.role=="input"]
+    numeric_quality=input_quality.loc[input_quality.dtype.isin(["int64","float64"])]
+    categorical_quality=input_quality.loc[~input_quality.dtype.isin(["int64","float64"])]
+    target_quality=variable_quality.loc[variable_quality.role=="target"]
     story += [Paragraph("2. Veri seti ve ayrım",s["h1"]),
               Paragraph(f"Kaynak dosya bank-additional.csv'dir. UCI tanımında bu örnek bank-additional-full.csv'den rastgele seçilen 4.119 kaydı ve 20 girdi özelliğini içerir [1]. Ham CSV noktalı virgülle ayrılmıştır. `y=yes` pozitif sınıf (1), `y=no` negatif sınıftır (0). `duration` veri bölünmeden önce sabitlenen kararla çıkarılmış; `unknown` ayrı kategori olarak korunmuştur. Bu örnekte gerçek eksik hücre ve tam kopya kayıt bulunmamıştır.",s["body"]),
               Paragraph("Stratified split",s["h2"]),
               _table([["Bölüm","n","Pozitif","Negatif","Pozitif oranı"],
                       *[[r.partition,int(r.partition_size),int(r.positive_count),int(r.negative_count),f"{r.positive_rate:.2%}"] for r in pd.read_csv(ROOT/"results/split_summary.csv").itertuples()]],
                      widths=[1.5*inch,0.7*inch,0.9*inch,0.9*inch,1.1*inch]),Spacer(1,4),
+              Paragraph("Değişken türleri ve benzersiz değer sayıları",s["h2"]),
+              _table([["Grup","Değişken","n_unique aralığı","Eksik hücre"],
+                      ["Sayısal girdi",len(numeric_quality),f"{int(numeric_quality.n_unique.min())}–{int(numeric_quality.n_unique.max())}",int(numeric_quality.missing_count.sum())],
+                      ["Kategorik girdi",len(categorical_quality),f"{int(categorical_quality.n_unique.min())}–{int(categorical_quality.n_unique.max())}",int(categorical_quality.missing_count.sum())],
+                      ["Hedef y",len(target_quality),str(int(target_quality.n_unique.max())),int(target_quality.missing_count.sum())]],
+                     widths=[1.5*inch,1.0*inch,1.45*inch,1.0*inch],font_size=6.0),Spacer(1,4),
               Paragraph("Geliştirme kümesiyle sınırlı sayısal tanımlayıcılar",s["h2"]),
               _table([["Özellik","Ortalama","Medyan","SD","IQR","Min","Maks"],
                       *[[idx,*[_fmt(row[col],2) for col in ["mean","median","sd","iqr","minimum","maximum"]]] for idx,row in numeric.iterrows()]],
                      widths=[1.18*inch,0.72*inch,0.72*inch,0.72*inch,0.72*inch,0.7*inch,0.7*inch],font_size=6.1),Spacer(1,4),
-              Paragraph(f"Geliştirme hedef oranı %{eda['development_positive_rate']*100:.2f} pozitiftir. `unknown` sayımları eksiklik yerine ayrı seviye olarak tutulmuştur; kategorik frekans tablosu `results/eda/categorical_frequencies.csv` içindedir. `dataset_split.csv` satır indekslerini ve bölüm bazında toplu sınıf oranlarını içerir, test hedeflerini satır düzeyinde açığa çıkarmaz.",s["small"]),PageBreak()]
+              Paragraph(f"Geliştirme hedef oranı %{eda['development_positive_rate']*100:.2f} pozitiftir. `unknown` sayımları eksiklik yerine ayrı seviye olarak tutulmuştur; tüm değişken türü/benzersiz değer sayıları `results/eda/variable_quality.csv`, kategorik frekanslar `results/eda/categorical_frequencies.csv` içindedir. `dataset_split.csv` satır indekslerini ve bölüm bazında toplu sınıf oranlarını içerir, test hedeflerini satır düzeyinde açığa çıkarmaz.",s["small"]),PageBreak()]
 
     # Content page 3: class distribution and numeric distributions.
     story += [Paragraph("3. Keşifsel veri analizi: sınıf ve sayısal dağılımlar",s["h1"]),
@@ -200,8 +214,13 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               _image("figure3_numeric_histograms.png",6.3*inch),Paragraph("Şekil 3. Model girdisi sayısal özelliklerinin geliştirme kümesindeki histogramları.",s["caption"]),PageBreak()]
 
     # Content page 4: outliers / correlation.
+    flagged=outlier_summary.loc[outlier_summary.flagged_count>0]
+    no_flags=outlier_summary.loc[outlier_summary.flagged_count==0,"variable"].tolist()
+    flagged_text=", ".join(f"{r.variable} {int(r.flagged_count)} ({r.flagged_share*100:.1f}%)" for r in flagged.itertuples())
+    structural_999=int(outlier_summary.loc[outlier_summary.variable=="pdays","pdays_999_structural_count"].iloc[0])
     story += [Paragraph("4. Dağılım, aykırı değer ve korelasyon incelemesi",s["h1"]),
               Paragraph("IQR sınırlarının dışında kalan değerler işaretlenmiştir; gözlem silme uygulanmamıştır. Rastgele aramada kırpma kapalı/açık seçenekleri karşılaştırılır ve açık seçenekte 1. ve 99. yüzdelik eşikleri sadece ilgili fit alt kümesinden öğrenilir. `pdays=999`, geçmiş kampanyada temas kurulmadığını gösteren özel koddur; olağan bir uç değer gibi silinmez veya otomatik kırpılmaz. Kırpma açıkken de `pdays` sütunu koruma listesinde kalır.",s["body"]),
+              Paragraph(f"Geliştirme kümesinde IQR ile işaretlenen sayılar (n, %): {flagged_text}; işaretlenmeyen özellikler: {', '.join(no_flags)}. Özel `pdays=999` kodu {structural_999:,} satırda korunmuştur. Tam özellik tablosu `results/eda/iqr_outlier_summary.csv` içindedir.",s["small"]),
               _image("figure4_numeric_boxplots.png",6.3*inch),Paragraph("Şekil 4. Sayısal özelliklerin kutu grafikleri. İşaretlenen uç noktalar gözlem olarak korunur.",s["caption"]),
               Paragraph("Sayısal değişkenlerin Pearson korelasyonları",s["h2"]),
               _image("figure5_numeric_correlation.png",5.35*inch),Paragraph("Şekil 5. Korelasyon matrisi yalnızca geliştirme bölümünde hesaplanmıştır; korelasyon nedensellik göstermez.",s["caption"]),PageBreak()]
@@ -227,6 +246,7 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
     # Content page 6: methodology.
     story += [Paragraph("6. Yöntem ve veri sızıntısını önleme",s["h1"]),
               Paragraph("Geliştirme verisinde 3 dış katlı StratifiedKFold, her dış eğitim bölümünde ayrıca 3 iç katlı StratifiedKFold kullanılmıştır. Her iç eğitim bölümü stratified biçimde fit (%85) ve erken durdurma izleme (%15) olarak ayrılır. Medyan/kategori imputasyonu, kodlama, ölçekleme ve varsa kırpma eşikleri yalnızca fit alt kümesinde öğrenilir; izleme ve doğrulama alt kümelerine sadece transform uygulanır. İzleme BCE'si scheduler ve erken durdurmayı kontrol eder; aday seçimi ayrı iç doğrulama AP'siyle yapılır.",s["body"]),
+              Paragraph("StandardScaler z-skoru için ortalama ve standart sapmayı kullanır; MinMaxScaler değerleri belirli aralığa taşır; RobustScaler medyan ve IQR'a dayanır. Bu nedenle min–max normalization ile standardization aynı ölçekleme değildir.",s["body"]),
               _image("figure1_nested_cv_flow.png",6.6*inch),Paragraph("Şekil 1. Aynı dış ve iç katlarda ayrı yürütülen iki arama; saklı test seçim ve EDA dışındadır.",s["caption"]),
               Paragraph("Seed kaydı",s["h2"]),
               _table([["Bileşen","Deterministik seed"],
@@ -240,17 +260,23 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               Paragraph("MLP tek bir logit üretir. Eğitimde BCEWithLogitsLoss kullanılması sigmoid ve BCE'yi sayısal olarak kararlı biçimde birleştirir [3]. Tahmin olasılığı için sigmoid, sınıf için önceden belirlenmiş 0,50 eşiği kullanılır. Gizli katmanlarda ReLU temel aktivasyondur; otomatik aramada tanh da denenir. Adam, AdamW ve momentum 0,9'lu SGD karşılaştırılır. Scheduler `ReduceLROnPlateau(factor=0.5, patience=5, min_lr=1e-5)` olup M6'da kapalıdır [4].",s["body"]),PageBreak()]
 
     # Content page 7: configs.
+    search_rows=[["ID","Optimizer / katman","Aktivasyon","Scaler / kırpma","LR / WD / batch","Mean AP ± SD","En iyi epoch","Süre (s)"]]
+    for r in searches.sort_values(["method","candidate_id"]).itertuples():
+        epoch=best_epoch_summary.loc[(r.method,r.candidate_id)]
+        search_rows.append([r.candidate_id,
+            f"{json.loads(r.hyperparameters_json)['optimizer']} / {tuple(json.loads(r.hyperparameters_json)['hidden_layers'])}",
+            json.loads(r.hyperparameters_json)['activation'],
+            f"{json.loads(r.hyperparameters_json)['scaler']} / {json.loads(r.hyperparameters_json)['clip_outliers']}",
+            f"{json.loads(r.hyperparameters_json)['learning_rate']:.2g} / {json.loads(r.hyperparameters_json)['weight_decay']:.0e} / {json.loads(r.hyperparameters_json)['batch_size']}",
+            f"{r.mean_ap:.3f} ± {r.sd_ap:.3f}",
+            f"{epoch['mean']:.1f} ± {epoch['std']:.1f}",
+            f"{r.total_fit_seconds:.1f}"])
     story += [Paragraph("7. Hiperparametre aramaları",s["h1"]),
               Paragraph("M1-M6 dış kat sonuçları görülmeden sabitlenmiştir; her çiftte tabloda belirtilen tek faktör değişir. Her iç eğitimde batch size=64, dropout=0, ReLU, weight decay=10⁻⁴ ve erken durdurma aynıdır. Random Search toplam altı aday üretir; SGD, Adam ve AdamW optimizer'larının her birinde tam iki aday vardır. R1-R6 konfigürasyonları base seed'den deterministik türetilip nested CV öncesinde `configs/random_search_candidates.json` içine kaydedilir.",s["body"]),
+              Paragraph("Otomatik arama uzayı: 5 gizli katman seçeneği; ReLU/tanh; Adam ve AdamW için log ölçekte 10⁻⁴–10⁻², SGD için 10⁻³–10⁻¹ öğrenme oranı; 4 weight decay, 3 batch size, 3 scaler, 2 dropout ve kırpma açık/kapalı seçenekleri. Momentum 0,9 ve scheduler tüm otomatik adaylarda sabittir. Her adayın en iyi epoch'u üç iç katta ortalama ± SD olarak verilmiştir.",s["small"]),
               Paragraph("Geliştirme kümesindeki 12 adayın iç CV sonucu",s["h2"]),
-              _table([["ID","Optimizer / katman","Aktivasyon","Scaler / kırpma","LR / WD / batch","Mean AP ± SD","Süre (s)"],
-                      *[[r.candidate_id,
-                         f"{json.loads(r.hyperparameters_json)['optimizer']} / {tuple(json.loads(r.hyperparameters_json)['hidden_layers'])}",
-                         json.loads(r.hyperparameters_json)['activation'],
-                         f"{json.loads(r.hyperparameters_json)['scaler']} / {json.loads(r.hyperparameters_json)['clip_outliers']}",
-                         f"{json.loads(r.hyperparameters_json)['learning_rate']:.2g} / {json.loads(r.hyperparameters_json)['weight_decay']:.0e} / {json.loads(r.hyperparameters_json)['batch_size']}",
-                         f"{r.mean_ap:.3f} ± {r.sd_ap:.3f}",f"{r.total_fit_seconds:.1f}"] for r in searches.sort_values(["method","candidate_id"]).itertuples()]],
-                     widths=[0.38*inch,1.22*inch,0.65*inch,1.05*inch,1.05*inch,0.85*inch,0.58*inch],font_size=5.8),
+              _table(search_rows,
+                     widths=[0.36*inch,1.05*inch,0.58*inch,0.90*inch,0.99*inch,0.82*inch,0.93*inch,0.55*inch],font_size=5.4),
               Spacer(1,3),_image("figure7_final_search_comparison.png",6.5*inch),
               Paragraph("Şekil 7. Her adayın üç iç kat AP ortalaması ve örnek standart sapması; hata çubukları güven aralığı değildir.",s["caption"]),
               Paragraph("Optimizer süreleri (arama eğitimleri ve seçilmiş dış kat yeniden eğitimleri)",s["h2"]),
@@ -260,17 +286,24 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               PageBreak()]
 
     # Content page 8: outer CV.
-    summary_cols=[("AP","average_precision"),("ROC-AUC","roc_auc"),("F1","f1"),("Duyarlılık","sensitivity"),("Özgüllük","specificity"),("Balanced Acc.","balanced_accuracy")]
-    outer_rows_table=[["Model","Dış kat","AP","ROC-AUC","F1","Duyarlılık","Özgüllük","Balanced Acc."]]
+    outer_metrics=[("AP","average_precision",3),("ROC-AUC","roc_auc",3),("Accuracy","accuracy",3),
+                   ("Precision","precision",3),("Duyarlılık","sensitivity",3),("Özgüllük","specificity",3),
+                   ("F1","f1",3),("Balanced Acc.","balanced_accuracy",3),("Süre (s)","fit_seconds",1)]
+    outer_rows_table=[["Model / kat",*[name for name,_,_ in outer_metrics]]]
     for r in outer_folds.sort_values(["model","outer_fold"]).itertuples():
-        outer_rows_table.append([r.model,str(r.outer_fold),*[_fmt(getattr(r,col),3) for _,col in summary_cols]])
+        outer_rows_table.append([f"{r.model} / {r.outer_fold}",*[_fmt(getattr(r,col),digits) for _,col,digits in outer_metrics]])
+    outer_summary_table=[["Model",*[name for name,_,_ in outer_metrics]]]
+    for r in outer.itertuples():
+        values=[]
+        for name,col,digits in outer_metrics:
+            values.append(f"{_fmt(getattr(r,col+'_mean'),digits)}±{_fmt(getattr(r,col+'_sd'),digits)}")
+        outer_summary_table.append([r.model,*values])
+    outer_widths=[1.0*inch,0.62*inch,0.68*inch,0.56*inch,0.56*inch,0.65*inch,0.65*inch,0.50*inch,0.66*inch,0.58*inch]
     story += [Paragraph("8. Nested CV dış değerlendirme",s["h1"]),
               Paragraph("Aşağıdaki ham skorlar, her dış değerlendirme bölümünde ilgili dış eğitim verisi içinde seçilmiş adayın performansıdır. Her dış fold'ta M1-M6 ile R1-R6 ayrı seçilmiş, aynı katlarda iki arama yöntemi ve sabit referanslar ölçülmüştür. Dış değerlendirme katı hiperparametre seçimi için kullanılmamıştır.",s["body"]),
-              _table(outer_rows_table,widths=[1.1*inch,0.48*inch,0.65*inch,0.72*inch,0.55*inch,0.78*inch,0.67*inch,0.78*inch],font_size=5.9),
+              _table(outer_rows_table,widths=outer_widths,font_size=5.0),
               Paragraph("Üç dış katın ortalaması ± örnek SD",s["h2"]),
-              _table([["Model","AP","ROC-AUC","F1","Sensitivity","Specificity","Balanced Acc."],
-                      *[[r.model,f"{r.average_precision_mean:.3f} ± {r.average_precision_sd:.3f}",f"{r.roc_auc_mean:.3f} ± {r.roc_auc_sd:.3f}",f"{r.f1_mean:.3f} ± {r.f1_sd:.3f}",f"{r.sensitivity_mean:.3f} ± {r.sensitivity_sd:.3f}",f"{r.specificity_mean:.3f} ± {r.specificity_sd:.3f}",f"{r.balanced_accuracy_mean:.3f} ± {r.balanced_accuracy_sd:.3f}"] for r in outer.itertuples()]],
-                     widths=[1.1*inch,0.95*inch,0.95*inch,0.75*inch,1.0*inch,0.95*inch,1.0*inch],font_size=5.7),
+              _table(outer_summary_table,widths=[0.95*inch,0.62*inch,0.65*inch,0.55*inch,0.55*inch,0.65*inch,0.65*inch,0.62*inch,0.68*inch,0.55*inch],font_size=4.8),
               _image("figure8_nested_cv_comparison.png",5.5*inch),
               Paragraph("Şekil 8. AP dış kat ortalaması ± örnek SD. Üç fold bağımsız tekrar değildir; SD güven aralığı olarak yorumlanmaz.",s["caption"]),PageBreak()]
 
@@ -285,7 +318,7 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               Paragraph(f"Şekil 9. Seçilen MLP. {pmeta['parameter_count']:,} öğrenilebilir parametre; giriş genişliği fit verisinde öğrenilen one-hot sözlüğüyle {pmeta['n_transformed_features']} özelliktir.",s["caption"]),
               _image("figure10_training_control.png",6.3*inch),
               Paragraph(f"Şekil 10. Birincil seed eğitim kaybı, izleme BCE'si ve epoch başına öğrenme oranı. En iyi epoch={pmeta['best_epoch']}; eğitim {pmeta['stopped_epoch']}. epoch'ta durdu ({pmeta['status']}).",s["caption"]),
-              Paragraph("Ön işleme istatistikleri ve kategori sözlükleri `results/final_model_metadata.json` içinde; ağırlıklar ve fit edilmiş dönüşümler `artifacts/models/` altındadır. BCE izleme, hiperparametre seçen AP metriğinden ayrıdır.",s["small"]),PageBreak()]
+              Paragraph(f"Ön işleme istatistikleri ve kategori sözlükleri `results/final_model_metadata.json` içinde; ağırlıklar ve fit edilmiş dönüşümler `artifacts/models/` altındadır. BCE izleme, hiperparametre seçen AP metriğinden ayrıdır. Kaydedilen MLP eğitim uyarısı: {len(training_warnings)}.",s["small"]),PageBreak()]
 
     # Content page 10: independent test.
     test_rows=[["Model","AP","ROC-AUC","Accuracy","Precision","Sensitivity","Specificity","F1","Balanced Acc."]]
@@ -299,6 +332,14 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               Paragraph("Şekil 11. Ana MLP seed'i ve Logistic Regression için eşik 0,50 karışıklık matrisleri.",s["caption"]),PageBreak()]
 
     # Content page 11: test curves, uncertainty, error analysis.
+    seed_metrics=[("AP","average_precision"),("ROC-AUC","roc_auc"),("Accuracy","accuracy"),
+                  ("Precision","precision"),("Sensitivity","sensitivity"),("Specificity","specificity"),
+                  ("F1","f1"),("Balanced Acc.","balanced_accuracy")]
+    seed_rows=[["Seed",*[name for name,_ in seed_metrics]]]
+    for r in seeds.itertuples():
+        seed_rows.append([int(r.seed_number),*[_fmt(getattr(r,col),3) for _,col in seed_metrics]])
+    seed_summary_index=seed_summary.set_index("metric")
+    seed_rows.append(["Mean ± SD",*[f"{seed_summary_index.loc[col,'mean']:.3f} ± {seed_summary_index.loc[col,'sd']:.3f}" for _,col in seed_metrics]])
     story += [Paragraph("11. Test eğrileri, belirsizlik ve hata analizi",s["h1"]),
               _image("figure12_test_roc_pr.png",6.35*inch),Paragraph("Şekil 12. Ana MLP seed'i ve Logistic Regression'ın aynı kilitli test tahminlerinden ROC ve Precision-Recall eğrileri.",s["caption"]),
               Paragraph("Birincil test skorları için yüzdelik bootstrap",s["h2"]),
@@ -307,9 +348,8 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
                      widths=[1.35*inch,0.95*inch,0.95*inch,0.95*inch,1.05*inch],font_size=6.5),
               Paragraph("Her yinelemede test satırları yerine koymalı örneklenmiş, iki sınıfı da içermeyen tekrarlar atlanmıştır. Sonuç, model seçimi için kullanılmayan test örneklemine koşullu belirsizliği gösterir.",s["small"]),
               Paragraph("Seed kararlılığı ve yanlış sınıflamalar",s["h2"]),
-              _table([["Seed","AP","ROC-AUC","F1","Duyarlılık","Özgüllük"],
-                      *[[int(r.seed_number),_fmt(r.average_precision),_fmt(r.roc_auc),_fmt(r.f1),_fmt(r.sensitivity),_fmt(r.specificity)] for r in seeds.itertuples()]],
-                     widths=[0.65*inch,0.85*inch,0.9*inch,0.75*inch,1.0*inch,1.0*inch],font_size=6.3),
+              _table(seed_rows,
+                     widths=[0.72*inch,0.66*inch,0.66*inch,0.66*inch,0.66*inch,0.72*inch,0.72*inch,0.58*inch,0.78*inch],font_size=4.9),
               _table([["Hata grubu","n","Ortalama p(yes)","Ortalama yaş","Ort. kampanya teması"],
                       *[[r.error_type,int(r.count),_fmt(r.mean_probability),_fmt(r.mean_age,1),_fmt(r.mean_campaign,1)] for r in error_profile.itertuples()]],
                      widths=[1.45*inch,0.55*inch,1.05*inch,0.95*inch,1.45*inch],font_size=6.1),

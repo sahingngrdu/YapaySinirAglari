@@ -38,5 +38,10 @@
   },
   "test_labels_accessed": false,
   "lock_commit": "7cc51736df91b7cd614a1348fa59c8763c905175",
-  "test_labels_first_accessed_after_commit": "7cc51736df91b7cd614a1348fa59c8763c905175"
+  "test_labels_first_accessed_after_commit": "7cc51736df91b7cd614a1348fa59c8763c905175",
+  "post_lock_source_updates": [
+    "src/final.py: line-ending normalization for lock validation only; model fitting and metric computation are unchanged.",
+    "src/eda.py: hide unused numeric-plot panels only.",
+    "src/report.py: PDF layout and required-result tables only; model, preprocessing and metric code are unchanged."
+  ]
 }
