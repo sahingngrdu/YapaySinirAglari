@@ -1,0 +1,10 @@
+variable,q1,q3,iqr,iqr_lower,iqr_upper,flagged_count,flagged_share,pdays_999_structural_count,action
+age,32.0,47.0,15.0,9.5,69.5,35,0.010622154779969651,0,retain; evaluate fold-local clipping candidate
+campaign,1.0,3.0,2.0,-2.0,6.0,190,0.057663125948406675,0,retain; evaluate fold-local clipping candidate
+pdays,999.0,999.0,0.0,999.0,999.0,121,0.03672230652503793,3174,retain; 999 is a no-contact code
+previous,0.0,0.0,0.0,0.0,0.0,469,0.14233687405159332,0,retain; evaluate fold-local clipping candidate
+emp.var.rate,-1.8,1.4,3.2,-6.6000000000000005,6.200000000000001,0,0.0,0,retain; evaluate fold-local clipping candidate
+cons.price.idx,93.075,93.994,0.9189999999999969,91.69650000000001,95.3725,0,0.0,0,retain; evaluate fold-local clipping candidate
+cons.conf.idx,-42.7,-36.4,6.300000000000004,-52.150000000000006,-26.949999999999992,38,0.011532625189681336,0,retain; evaluate fold-local clipping candidate
+euribor3m,1.334,4.961,3.6270000000000002,-4.1065000000000005,10.4015,0,0.0,0,retain; evaluate fold-local clipping candidate
+nr.employed,5099.1,5228.1,129.0,4905.6,5421.6,0,0.0,0,retain; evaluate fold-local clipping candidate

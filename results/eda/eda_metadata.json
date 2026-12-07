@@ -1,0 +1,21 @@
+{
+  "dataset": "UCI Bank Marketing, bank-additional.csv",
+  "source_rows": 4119,
+  "raw_input_columns": 20,
+  "model_input_columns_after_duration_drop": 19,
+  "target": "y (yes=1, no=0)",
+  "development_rows": 3295,
+  "independent_test_rows": 824,
+  "exact_duplicate_rows": 0,
+  "missing_cells_in_development_inputs": 0,
+  "duration_dropped_before_modeling": true,
+  "unknown_kept_as_category": true,
+  "base_seed": 14037,
+  "development_positive_rate": 0.10955993930197269,
+  "hypotheses": [
+    "M1 ile M4 karşılaştırması: MinMaxScaler, StandardScaler'a göre AP'yi değiştirebilir; uzun kuyruk ve ölçek farkları rol oynar.",
+    "M1 ile M5 karşılaştırması: (64, 32) katmanları tek 32 birimli katmana göre AP'yi artırabilir; daha fazla parametre aşırı uyum riskini de yükseltebilir.",
+    "M1-M3 karşılaştırması: optimizer seçimi yakınsama ve AP'yi etkiler; SGD için manuel aramada sabit 0.001 öğrenme oranının yavaş kalması beklenir.",
+    "Rastgele aramada fold-local yüzde birlik kırpma, aşırı kuyruklu sayısal özelliklerde AP'yi iyileştirebilir; pdays=999 ayrı temas-yok kodu olarak korunur."
+  ]
+}

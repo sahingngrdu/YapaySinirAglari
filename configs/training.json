@@ -1,0 +1,25 @@
+{
+  "base_seed": 14037,
+  "seed_derivation": "SHA-256(base_seed | stage labels), first 32 bits masked to non-negative 31-bit integer",
+  "separate_python_numpy_torch_streams": true,
+  "cv_splits": 3,
+  "test_size": 0.2,
+  "max_epochs": 150,
+  "early_stopping": {
+    "enabled": true,
+    "patience": 15,
+    "monitor": "binary_cross_entropy",
+    "restore_best_weights": true
+  },
+  "monitor_fraction_of_inner_training": 0.15,
+  "scheduler": {
+    "name": "ReduceLROnPlateau",
+    "factor": 0.5,
+    "patience": 5,
+    "min_lr": 1e-05
+  },
+  "selection_metric": "average_precision",
+  "decision_threshold": 0.5,
+  "bootstrap_replicates": 1000,
+  "device": "cpu"
+}

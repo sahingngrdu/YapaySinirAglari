@@ -1,0 +1,129 @@
+[
+  {
+    "candidate_id": "R1",
+    "optimizer": "SGD",
+    "hidden_layers": [
+      64
+    ],
+    "activation": "relu",
+    "scaler": "robust",
+    "learning_rate": 0.0019753117692820504,
+    "weight_decay": 0.001,
+    "batch_size": 128,
+    "dropout": 0.0,
+    "clip_outliers": true,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 1,
+    "learning_rate_range": [
+      0.001,
+      0.1
+    ]
+  },
+  {
+    "candidate_id": "R2",
+    "optimizer": "SGD",
+    "hidden_layers": [
+      32
+    ],
+    "activation": "relu",
+    "scaler": "robust",
+    "learning_rate": 0.00406658978024875,
+    "weight_decay": 0.001,
+    "batch_size": 128,
+    "dropout": 0.0,
+    "clip_outliers": true,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 2,
+    "learning_rate_range": [
+      0.001,
+      0.1
+    ]
+  },
+  {
+    "candidate_id": "R3",
+    "optimizer": "Adam",
+    "hidden_layers": [
+      64
+    ],
+    "activation": "relu",
+    "scaler": "robust",
+    "learning_rate": 0.0016868179402439564,
+    "weight_decay": 0.001,
+    "batch_size": 32,
+    "dropout": 0.2,
+    "clip_outliers": false,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 1,
+    "learning_rate_range": [
+      0.0001,
+      0.01
+    ]
+  },
+  {
+    "candidate_id": "R4",
+    "optimizer": "Adam",
+    "hidden_layers": [
+      16
+    ],
+    "activation": "tanh",
+    "scaler": "minmax",
+    "learning_rate": 0.0007285328614470468,
+    "weight_decay": 0.0,
+    "batch_size": 64,
+    "dropout": 0.0,
+    "clip_outliers": false,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 2,
+    "learning_rate_range": [
+      0.0001,
+      0.01
+    ]
+  },
+  {
+    "candidate_id": "R5",
+    "optimizer": "AdamW",
+    "hidden_layers": [
+      32
+    ],
+    "activation": "tanh",
+    "scaler": "standard",
+    "learning_rate": 0.0007811965361507186,
+    "weight_decay": 0.0,
+    "batch_size": 128,
+    "dropout": 0.2,
+    "clip_outliers": false,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 1,
+    "learning_rate_range": [
+      0.0001,
+      0.01
+    ]
+  },
+  {
+    "candidate_id": "R6",
+    "optimizer": "AdamW",
+    "hidden_layers": [
+      64,
+      32
+    ],
+    "activation": "relu",
+    "scaler": "minmax",
+    "learning_rate": 0.0002691833904611835,
+    "weight_decay": 0.0001,
+    "batch_size": 64,
+    "dropout": 0.0,
+    "clip_outliers": false,
+    "scheduler": true,
+    "momentum": 0.9,
+    "optimizer_replicate": 2,
+    "learning_rate_range": [
+      0.0001,
+      0.01
+    ]
+  }
+]

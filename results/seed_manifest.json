@@ -1,0 +1,26 @@
+{
+  "base_seed": 14037,
+  "derivation": "SHA-256(base_seed | stage labels), first 32 bits masked to a non-negative 31-bit integer",
+  "base_library_streams": {
+    "python": 1221134141,
+    "numpy": 1591035132,
+    "torch": 1515628927
+  },
+  "per_fit_library_stream_derivation": "derive_seed(fit_seed, python|numpy|torch); DataLoader order derives from derive_seed(fit_seed, minibatch-order)",
+  "data_split": 1592910321,
+  "random_search_candidates": 762809222,
+  "outer_cv_random_state": 1436749198,
+  "inner_cv_random_states_by_outer_fold": [
+    303404237,
+    1593830052,
+    2061444647
+  ],
+  "final_inner_cv_random_state": 1213990956,
+  "final_weight_initialization_seeds": [
+    59416861,
+    470184871,
+    198086031
+  ],
+  "final_monitor_split": 1641896198,
+  "bootstrap": 594253475
+}
