@@ -1,0 +1,4 @@
+metric,observed,ci_95_lower,ci_95_upper,bootstrap_replicates,valid_replicates,attempts,method
+roc_auc,0.7898577051165606,0.7316721045496174,0.8472692158827166,1000,1000,1000,percentile bootstrap; resample test rows with replacement; both classes required
+average_precision,0.44599664547845597,0.34477301894390755,0.5599004483209472,1000,1000,1000,percentile bootstrap; resample test rows with replacement; both classes required
+f1,0.359375,0.25806451612903225,0.4576368223573554,1000,1000,1000,percentile bootstrap; resample test rows with replacement; both classes required

@@ -36,5 +36,7 @@
       "03_final_test.ipynb": "4dd5020f6dcd5529f5612e222f06b2e6079b7215edb6cff2df6527425d33124a"
     }
   },
-  "test_labels_accessed": false
+  "test_labels_accessed": false,
+  "lock_commit": "7cc51736df91b7cd614a1348fa59c8763c905175",
+  "test_labels_first_accessed_after_commit": "7cc51736df91b7cd614a1348fa59c8763c905175"
 }

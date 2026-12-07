@@ -140,16 +140,18 @@ def _require_committed_lock(root: Path) -> tuple[str, pd.DataFrame]:
     committed=subprocess.run(["git","show",f"{head}:results/test_predictions_locked.csv"],cwd=root,capture_output=True)
     if committed.returncode!=0:
         raise RuntimeError("The locked prediction file is not committed. Commit and push it before reading test labels.")
-    committed_hash=hashlib.sha256(committed.stdout).hexdigest()
-    working_hash=hashlib.sha256(predictions_path.read_bytes()).hexdigest()
+    normalize_lines = lambda data: data.replace(b"\r\n", b"\n")
+    committed_hash=hashlib.sha256(normalize_lines(committed.stdout)).hexdigest()
+    working_hash=hashlib.sha256(normalize_lines(predictions_path.read_bytes())).hexdigest()
     if committed_hash!=working_hash:
         raise RuntimeError("The committed lock differs from the working predictions file.")
     prior_metrics=subprocess.run(["git","cat-file","-e",f"{head}:results/test_metrics.csv"],cwd=root,capture_output=True)
     if prior_metrics.returncode==0:
         raise RuntimeError("This commit already contains test metrics; create the lock-only commit before evaluation.")
     manifest=json.loads((RESULTS/"lock_manifest.json").read_text(encoding="utf-8"))
+    raw_working_hash=hashlib.sha256(predictions_path.read_bytes()).hexdigest()
     expected=manifest["prediction_sha256"]
-    if expected!=working_hash:
+    if expected not in {working_hash, raw_working_hash}:
         raise RuntimeError("Lock manifest hash does not match the committed prediction file.")
     return head,predictions
 

@@ -1,0 +1,16 @@
+original_index,age,job,marital,education,default,housing,loan,contact,month,day_of_week,campaign,pdays,previous,poutcome,emp.var.rate,cons.price.idx,cons.conf.idx,euribor3m,nr.employed,y_true,probability,prediction,error_type
+405,58,retired,married,basic.4y,no,yes,no,cellular,apr,thu,1,2,1,success,-1.8,93.075,-47.1,1.365,5099.1,0,0.542081654072,1,false_positive
+1389,39,technician,married,professional.course,no,yes,no,cellular,aug,mon,1,4,1,success,-2.9,92.201,-31.4,0.884,5076.2,0,0.619445085526,1,false_positive
+1900,61,retired,married,basic.9y,no,no,no,cellular,apr,thu,2,999,0,nonexistent,-1.8,93.749,-34.6,0.659,5008.7,0,0.533590137959,1,false_positive
+2188,54,self-employed,married,university.degree,no,no,no,cellular,oct,thu,3,999,0,nonexistent,-1.1,94.601,-49.5,0.987,4963.6,0,0.512382149696,1,false_positive
+2272,44,admin.,married,university.degree,no,no,no,cellular,aug,wed,2,4,1,success,-2.9,92.201,-31.4,0.879,5076.2,0,0.679372012615,1,false_positive
+2294,59,management,married,university.degree,no,yes,no,cellular,dec,thu,3,6,1,success,-3.0,92.713,-33.0,0.7,5023.5,0,0.775197029114,1,false_positive
+2575,60,blue-collar,married,basic.4y,no,yes,no,cellular,nov,tue,2,4,1,success,-1.1,94.767,-50.8,1.035,4963.6,0,0.62940633297,1,false_positive
+2912,30,admin.,single,university.degree,no,yes,yes,cellular,aug,tue,1,4,1,success,-2.9,92.201,-31.4,0.883,5076.2,0,0.590629398823,1,false_positive
+2998,67,retired,married,basic.4y,no,no,no,cellular,aug,mon,3,999,0,nonexistent,-1.7,94.027,-38.3,0.898,4991.6,0,0.54428422451,1,false_positive
+3216,47,management,married,university.degree,no,yes,no,cellular,aug,mon,3,3,2,success,-1.7,94.027,-38.3,0.904,4991.6,0,0.739087820053,1,false_positive
+3296,28,technician,single,professional.course,no,yes,no,cellular,jul,tue,2,6,1,success,-1.7,94.215,-40.3,0.893,4991.6,0,0.657005906105,1,false_positive
+3329,32,management,single,university.degree,no,no,no,cellular,jul,fri,4,16,1,success,-1.7,94.215,-40.3,0.896,4991.6,0,0.683700621128,1,false_positive
+3662,46,admin.,single,high.school,no,no,no,cellular,aug,thu,2,9,4,failure,-1.7,94.027,-38.3,0.904,4991.6,0,0.543280124664,1,false_positive
+3810,53,admin.,divorced,high.school,no,yes,no,cellular,aug,tue,2,3,1,success,-2.9,92.201,-31.4,0.838,5076.2,0,0.577780485153,1,false_positive
+4076,68,retired,married,basic.4y,unknown,yes,no,cellular,jun,mon,3,999,0,nonexistent,-1.7,94.055,-39.8,0.754,4991.6,0,0.5403829813,1,false_positive

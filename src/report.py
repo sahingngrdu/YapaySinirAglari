@@ -50,6 +50,7 @@ def _styles():
         "body": ParagraphStyle("BodyTR", parent=base["BodyText"], fontName="ReportSans", fontSize=8.5, leading=12, alignment=TA_JUSTIFY, spaceAfter=5),
         "small": ParagraphStyle("SmallTR", parent=base["BodyText"], fontName="ReportSans", fontSize=7.2, leading=9.2, textColor=GRAY, spaceAfter=3),
         "caption": ParagraphStyle("CaptionTR", parent=base["BodyText"], fontName="ReportSans", fontSize=7.2, leading=9, alignment=TA_CENTER, textColor=GRAY, spaceBefore=2, spaceAfter=4),
+        "reference": ParagraphStyle("ReferenceTR", parent=base["BodyText"], fontName="ReportSans", fontSize=8.3, leading=11.5, alignment=TA_LEFT, spaceAfter=7),
         "table": ParagraphStyle("TableTR", parent=base["BodyText"], fontName="ReportSans", fontSize=6.6, leading=8.1, textColor=colors.HexColor("#172033")),
         "table_bold": ParagraphStyle("TableBoldTR", parent=base["BodyText"], fontName="ReportSans-Bold", fontSize=6.6, leading=8.1, textColor=colors.HexColor("#172033")),
         "cover_meta": ParagraphStyle("CoverMetaTR", parent=base["Normal"], fontName="ReportSans", fontSize=10, leading=15, textColor=GRAY, alignment=TA_CENTER),
@@ -108,8 +109,12 @@ def _image(filename: str, width=6.65*inch):
     if not path.exists():
         return Paragraph(f"Şekil oluşturulmamış: {escape(filename)}", _styles()["small"])
     img=Image(str(path))
-    img.drawWidth=width
-    img.drawHeight=width*img.imageHeight/img.imageWidth
+    height=width*img.imageHeight/img.imageWidth
+    # Set the Flowable's layout size as well as its draw size. Otherwise
+    # ReportLab lays out the image at its pixel dimensions and clips it to the
+    # frame, even though the bitmap itself is scaled during drawing.
+    img.drawWidth=img.width=width
+    img.drawHeight=img.height=height
     return img
 
 
@@ -320,15 +325,15 @@ def build_report(output: Path = ROOT/"report.pdf") -> Path:
               Paragraph("Sonuç",s["h2"]),
               Paragraph("Bu deney, geliştirme verisiyle aday seçimini dış CV performansından ve kilitli bağımsız testten ayırmıştır. Son karar AP ile, sabit ve tekrar üretilebilir bir arama protokolünde verilmiştir. Sonuçların yorumu sınıf dengesizliği, küçük test boyutu, üç dış kat ve müşteri kimliği eksikliği ile sınırlıdır.",s["body"]),
               Paragraph("Yazılım ortamı",s["h2"]),
-              _table([["Bileşen","Sürüm / ayrıntı"],*[[r.component,f"{r.version} {r.detail}".strip()] for r in software.itertuples()]],widths=[1.35*inch,4.95*inch],font_size=6.1),PageBreak()]
+              _table([["Bileşen","Sürüm / ayrıntı"],*[[r.component," ".join(str(value) for value in (r.version,r.detail) if pd.notna(value) and str(value).strip())] for r in software.itertuples()]],widths=[1.35*inch,4.95*inch],font_size=6.1),PageBreak()]
 
     # References page.
     story += [Paragraph("Kaynakça",s["h1"]),
-              Paragraph("[1] Moro, S., Rita, P. ve Cortez, P. (2014). <i>Bank Marketing</i>. UCI Machine Learning Repository. DOI: 10.24432/C5K306. https://doi.org/10.24432/C5K306",s["body"]),
-              Paragraph("[2] scikit-learn developers. <i>Common pitfalls and recommended practices: Data leakage</i>. https://scikit-learn.org/stable/common_pitfalls.html",s["body"]),
-              Paragraph("[3] PyTorch. <i>BCEWithLogitsLoss</i>. https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.loss.BCEWithLogitsLoss.html",s["body"]),
-              Paragraph("[4] PyTorch. <i>ReduceLROnPlateau</i>. https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html",s["body"]),
-              Paragraph("[5] scikit-learn developers. <i>StratifiedKFold, average precision and classification metrics</i>. https://scikit-learn.org/stable/modules/cross_validation.html; https://scikit-learn.org/stable/modules/model_evaluation.html",s["body"]),
+              Paragraph("[1] Moro, S., Rita, P. ve Cortez, P. (2014). <i>Bank Marketing</i>. UCI Machine Learning Repository. DOI: 10.24432/C5K306. https://doi.org/10.24432/C5K306",s["reference"]),
+              Paragraph("[2] scikit-learn developers. <i>Common pitfalls and recommended practices: Data leakage</i>. https://scikit-learn.org/stable/common_pitfalls.html",s["reference"]),
+              Paragraph("[3] PyTorch. <i>BCEWithLogitsLoss</i>. https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.loss.BCEWithLogitsLoss.html",s["reference"]),
+              Paragraph("[4] PyTorch. <i>ReduceLROnPlateau</i>. https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html",s["reference"]),
+              Paragraph("[5] scikit-learn developers. <i>StratifiedKFold, average precision and classification metrics</i>. https://scikit-learn.org/stable/modules/cross_validation.html; https://scikit-learn.org/stable/modules/model_evaluation.html",s["reference"]),
               Spacer(1,7),Paragraph("Veri kümesi atfı ve deney kaynakları raporda ilk ilgili kullanımda belirtilmiştir. UCI veri lisansı CC BY 4.0'dır; bu proje ham CSV'yi GitHub'a eklemez.",s["small"])]
 
     doc.build(story,onFirstPage=_page,onLaterPages=_page)

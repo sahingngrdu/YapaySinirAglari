@@ -115,6 +115,7 @@ def run_eda() -> dict:
     for ax, col in zip(axes.flat, numeric_cols):
         ax.hist(X_dev[col].dropna(), bins=25, color="#2563EB", edgecolor="white", alpha=0.9)
         ax.set_title(col); ax.set_ylabel("Sayı")
+    for ax in axes.flat[len(numeric_cols):]: ax.axis("off")
     _save(fig, "figure3_numeric_histograms.png")
     fig, axes = plt.subplots(2, 5, figsize=(14, 5.6))
     for ax, col in zip(axes.flat, numeric_cols):
@@ -122,6 +123,7 @@ def run_eda() -> dict:
                    boxprops={"facecolor":"#BFDBFE", "edgecolor":"#2563EB"},
                    medianprops={"color":"#172554"}, flierprops={"markersize":2})
         ax.set_title(col); ax.set_xlabel("")
+    for ax in axes.flat[len(numeric_cols):]: ax.axis("off")
     _save(fig, "figure4_numeric_boxplots.png")
     corr = X_dev[numeric_cols].corr(method="pearson")
     corr.to_csv(EDA_DIR / "numeric_correlation.csv")
